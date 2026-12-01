@@ -175,7 +175,7 @@ def global_stock_analyzer(symbol):
                 if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
 
                     # for refying the direction and order type
-                    time.sleep(30)  # Sleep for 30 seconds to ensure the crossover is confirmed
+                    time.sleep(150)  # Sleep for 150 seconds to ensure the crossover is confirmed
                     ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
@@ -198,7 +198,7 @@ def global_stock_analyzer(symbol):
                 elif ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
 
                     # for refying the direction and order type
-                    time.sleep(30)  # Sleep for 30 seconds to ensure the crossover is confirmed
+                    time.sleep(150)  # Sleep for 150 seconds to ensure the crossover is confirmed
                     ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
