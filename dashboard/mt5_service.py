@@ -306,7 +306,11 @@ def get_pair_calendar_data(symbol: str = None, year: int = None, month: int = No
         return empty_result
 
     closes['net_profit'] = closes['profit'] + closes['commission'] + closes['swap']
-    closes['deal_dt'] = pd.to_datetime(closes['time'], unit='s')
+    closes['deal_dt'] = pd.to_datetime([datetime.fromtimestamp(float(ts)) for ts in closes['time']])
+    closes = closes[(closes['deal_dt'] >= query_start) & (closes['deal_dt'] <= query_end)]
+    if closes.empty:
+        empty_result["symbol"] = symbol
+        return empty_result
     closes['day'] = closes['deal_dt'].dt.day
     closes['date_str'] = closes['deal_dt'].dt.strftime('%Y-%m-%d')
 
@@ -374,3 +378,174 @@ def get_pair_calendar_data(symbol: str = None, year: int = None, month: int = No
         "worst_day": worst_day,
         "days": days_dict
     }
+
+
+def _normalize_trade_date(val, is_end: bool = False) -> datetime | None:
+    """Normalizes a datetime, date, or date string into a datetime object."""
+    from datetime import date as date_cls
+
+    if val is None:
+        return None
+    if isinstance(val, datetime):
+        return val
+    if isinstance(val, date_cls):
+        return datetime(val.year, val.month, val.day, 23 if is_end else 0, 59 if is_end else 0, 59 if is_end else 0)
+    if isinstance(val, str):
+        val = val.strip()
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d", "%d-%m-%Y", "%Y/%m/%d"):
+            try:
+                dt = datetime.strptime(val, fmt)
+                if len(val) <= 10 and is_end:
+                    return dt.replace(hour=23, minute=59, second=59)
+                return dt
+            except ValueError:
+                continue
+    raise ValueError(f"Unsupported date format: {val!r}")
+
+
+def _find_opening_deal(position_id: int, entry_deals_map: dict, extra_cache: dict):
+    """Finds the earliest opening deal (entry == 0) for a position_id from local map or MT5 history."""
+    if not position_id:
+        return None
+    if position_id in entry_deals_map:
+        return entry_deals_map[position_id]
+    if position_id in extra_cache:
+        return extra_cache[position_id]
+
+    try:
+        pos_deals = mt5.history_deals_get(position=int(position_id))
+        if pos_deals:
+            entry_deals = [d._asdict() for d in pos_deals if d._asdict().get("entry") == 0]
+            if entry_deals:
+                entry_deals.sort(key=lambda d: (d.get("time", 0), d.get("ticket", 0)))
+                extra_cache[position_id] = entry_deals[0]
+                return entry_deals[0]
+    except Exception:
+        pass
+
+    extra_cache[position_id] = None
+    return None
+
+
+def _format_deal_timestamp(ts: float, target_tz=None) -> str | None:
+    """Formats a POSIX deal timestamp into YYYY-MM-DD HH:MM:SS in target_tz (or local time if None)."""
+    if ts is None:
+        return None
+    try:
+        ts_val = float(ts)
+        if ts_val <= 0:
+            return None
+        dt = datetime.fromtimestamp(ts_val, tz=target_tz) if target_tz is not None else datetime.fromtimestamp(ts_val)
+        return dt.strftime("%Y-%m-%d %H:%M:%S")
+    except (OSError, OverflowError, ValueError, TypeError):
+        return None
+
+
+def get_trades_info(symbol: str, from_date, to_date) -> list[dict]:
+    """
+    Returns detailed info for all trades that CLOSED between `from_date` and
+    `to_date` for `symbol` (including trades opened earlier and closed within
+    the period, and excluding trades still open or closed outside it).
+    """
+    if not ensure_mt5_connected():
+        return []
+
+    from_dt = _normalize_trade_date(from_date, is_end=False)
+    to_dt = _normalize_trade_date(to_date, is_end=True)
+    if from_dt is None or to_dt is None:
+        return []
+    if from_dt == to_dt and to_dt.hour == 0 and to_dt.minute == 0 and to_dt.second == 0:
+        to_dt = to_dt.replace(hour=23, minute=59, second=59)
+
+    from_ts = from_dt.timestamp()
+    to_ts = to_dt.timestamp()
+    if from_ts > to_ts:
+        return []
+
+    target_tz = from_dt.tzinfo or to_dt.tzinfo
+
+    deals = mt5.history_deals_get(from_dt, to_dt)
+    if deals is None or len(deals) == 0:
+        return []
+
+    df = pd.DataFrame(list(deals), columns=deals[0]._asdict().keys())
+    if df.empty or "symbol" not in df.columns or "entry" not in df.columns:
+        return []
+
+    # Exclude non-trade operations (deposits, withdrawals, balance adjustments)
+    df = df[df["symbol"] != ""].copy()
+    if df.empty:
+        return []
+
+    # Match symbol flexibly (e.g. BTCUSDz, BTCUSD, BTC/USD); None/"All" keeps all symbols
+    if symbol and symbol != "All":
+        sym_clean = symbol.replace("/", "").replace(" ", "").upper()
+        df["sym_clean"] = df["symbol"].astype(str).str.replace("/", "").str.replace(" ", "").str.upper()
+        matched_df = df[df["sym_clean"] == sym_clean]
+        if matched_df.empty:
+            matched_df = df[df["sym_clean"].str.startswith(sym_clean.rstrip("Z"))]
+        df = matched_df
+        if df.empty:
+            return []
+
+    # Keep only closing deals (1=OUT, 2=INOUT reversal, 3=OUT_BY) within [from_ts, to_ts]
+    closes = df[df["entry"].isin([1, 2, 3])].copy()
+    closes = closes[(closes["time"] >= from_ts) & (closes["time"] <= to_ts)]
+    if closes.empty:
+        return []
+
+    closes["net_profit"] = closes["profit"] + closes["commission"] + closes["swap"]
+    closes = closes.sort_values(["time", "ticket"], ascending=[True, True])
+
+    # Build opening-deal lookup from the already-fetched deals
+    entry_deals_map = {}
+    if "position_id" in df.columns:
+        entries = df[df["entry"] == 0].sort_values(["time", "ticket"])
+        for _, erow in entries.iterrows():
+            pid = int(erow.get("position_id", 0) or 0)
+            if pid and pid not in entry_deals_map:
+                entry_deals_map[pid] = erow.to_dict()
+
+    extra_cache = {}
+    trades = []
+    for _, row in closes.iterrows():
+        pos_id = int(row.get("position_id", 0) or 0)
+        open_deal = _find_opening_deal(pos_id, entry_deals_map, extra_cache)
+
+        close_type = int(row.get("type", 0))
+        if open_deal is not None:
+            side = "BUY" if int(open_deal.get("type", 0)) == 0 else "SELL"
+            start_time = _format_deal_timestamp(open_deal.get("time"), target_tz)
+            open_price = round(float(open_deal.get("price", 0.0)), 5)
+        else:
+            side = "BUY" if close_type == 1 else "SELL"
+            start_time = None
+            open_price = None
+
+        profit = round(float(row.get("profit", 0.0)), 2)
+        commission = round(float(row.get("commission", 0.0)), 2)
+        swap = round(float(row.get("swap", 0.0)), 2)
+        net_profit = round(float(row["net_profit"]), 2)
+        comment = str(row.get("comment") or (open_deal.get("comment") if open_deal else "") or "").strip()
+
+        trades.append({
+            "ticket": int(row.get("ticket", 0)),
+            "position_id": pos_id,
+            "symbol": str(row.get("symbol", symbol or "")),
+            "type": side,
+            "volume": round(float(row.get("volume", 0.0)), 4),
+            "start_time": start_time,
+            "end_time": _format_deal_timestamp(row["time"], target_tz),
+            "open_price": open_price,
+            "close_price": round(float(row.get("price", 0.0)), 5),
+            "profit": profit,
+            "commission": commission,
+            "swap": swap,
+            "net_profit": net_profit,
+            "status": "PROFIT" if net_profit >= 0 else "LOSS",
+            "comment": comment,
+        })
+
+    return trades
+
+

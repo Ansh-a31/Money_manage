@@ -26,6 +26,7 @@ from dashboard.mt5_service import (
     get_symbol_wise_performance,
     get_symbol_wise_records,
     get_pair_calendar_data,
+    get_trades_info,
     ensure_mt5_connected
 )
 
@@ -38,7 +39,9 @@ CURRENT_MODE = {"force_sample": False}
 class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
     """Handle requests concurrently using threads."""
     daemon_threads = True
-    allow_reuse_address = True
+    # On Windows, SO_REUSEADDR lets a second process bind the same port silently
+    # while the old process continues serving requests.
+    allow_reuse_address = os.name != "nt"
 
 
 def parse_datetime_param(val: str, is_end: bool = False) -> datetime:
@@ -301,6 +304,52 @@ class DashboardAPIHandler(BaseHTTPRequestHandler):
                 force_sample=CURRENT_MODE["force_sample"]
             )
             self.send_json(calendar_data)
+            return
+
+        # 5. Trades Info API (Closed trades for a symbol in [from_date, to_date])
+        if path in ("/api/trades", "/api/day-trades"):
+            try:
+                symbol = params.get("symbol", [None])[0]
+                date_str = params.get("date", [None])[0]
+                from_str = params.get("from_date", [None])[0] or params.get("start_date", [None])[0] or date_str
+                to_str = params.get("to_date", [None])[0] or params.get("end_date", [None])[0] or date_str
+
+                now = datetime.now()
+                from_dt = parse_datetime_param(from_str, is_end=False) or datetime(now.year, now.month, now.day, 0, 0, 0)
+                to_dt = parse_datetime_param(to_str, is_end=True) or datetime(now.year, now.month, now.day, 23, 59, 59)
+
+                trades = get_trades_info(symbol=symbol, from_date=from_dt, to_date=to_dt)
+                total_trades = len(trades)
+                winning_trades = sum(1 for t in trades if t["net_profit"] > 0)
+                losing_trades = sum(1 for t in trades if t["net_profit"] < 0)
+                win_rate = round((winning_trades / total_trades * 100), 1) if total_trades > 0 else 0.0
+                net_pnl = round(sum(t["net_profit"] for t in trades), 2)
+                gp = sum(t["net_profit"] for t in trades if t["net_profit"] > 0)
+                gl = abs(sum(t["net_profit"] for t in trades if t["net_profit"] < 0))
+                profit_factor = round(gp / gl, 1) if gl > 0 else (round(gp, 1) if gp > 0 else 0.0)
+
+                self.send_json({
+                    "status": "success",
+                    "symbol": symbol or "All",
+                    "from_date": from_dt.strftime("%Y-%m-%d %H:%M:%S"),
+                    "to_date": to_dt.strftime("%Y-%m-%d %H:%M:%S"),
+                    "date": from_dt.strftime("%Y-%m-%d"),
+                    "date_formatted": f"{from_dt.strftime('%b')} {from_dt.day}, {from_dt.year}",
+                    "total_trades": total_trades,
+                    "winning_trades": winning_trades,
+                    "losing_trades": losing_trades,
+                    "win_rate": win_rate,
+                    "profit_factor": profit_factor,
+                    "net_pnl": net_pnl,
+                    "net_pnl_formatted": f"{'+' if net_pnl >= 0 else '-'}${abs(net_pnl):,.2f}",
+                    "trades": trades,
+                })
+            except Exception as e:
+                self.send_json({
+                    "status": "error",
+                    "message": str(e),
+                    "trades": []
+                }, status=HTTPStatus.INTERNAL_SERVER_ERROR)
             return
 
         # 404 for unknown endpoints

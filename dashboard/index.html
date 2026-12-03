@@ -347,6 +347,45 @@
     </main>
   </div>
 
+  <!-- Day Trades Popup Modal -->
+  <div class="trades-modal-overlay" id="dayTradesModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dayTradesModalTitle">
+    <div class="trades-modal-card">
+      <div class="trades-modal-header">
+        <div class="trades-modal-title-group">
+          <span class="trades-modal-symbol-badge" id="dayTradesSymbolBadge">-</span>
+          <div>
+            <h3 class="trades-modal-title" id="dayTradesModalTitle">Day Trades</h3>
+            <p class="trades-modal-subtitle" id="dayTradesModalSubtitle">Closed trades breakdown</p>
+          </div>
+        </div>
+        <button type="button" class="trades-modal-close" id="closeDayTradesModalBtn" aria-label="Close popup">&times;</button>
+      </div>
+
+      <div class="trades-modal-summary" id="dayTradesSummary">
+        <div class="trades-summary-item pnl-summary-item" id="dayTradesPnlBox">
+          <span class="trades-summary-label">DAY NET P&amp;L</span>
+          <span class="trades-summary-value" id="dayTradesNetPnl">$0.00</span>
+        </div>
+        <div class="trades-summary-item">
+          <span class="trades-summary-label">TRADES</span>
+          <span class="trades-summary-value" id="dayTradesCount">0</span>
+        </div>
+        <div class="trades-summary-item">
+          <span class="trades-summary-label">WIN RATE</span>
+          <span class="trades-summary-value" id="dayTradesWinRate">0%</span>
+        </div>
+        <div class="trades-summary-item">
+          <span class="trades-summary-label">WINS / LOSSES</span>
+          <span class="trades-summary-value" id="dayTradesWL">0W / 0L</span>
+        </div>
+      </div>
+
+      <div class="trades-modal-body" id="dayTradesModalBody">
+        <!-- Dynamically populated via JavaScript -->
+      </div>
+    </div>
+  </div>
+
   <script src="/static/js/app.js"></script>
 </body>
 </html>

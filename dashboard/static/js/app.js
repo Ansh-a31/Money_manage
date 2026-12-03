@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTopActions();
   initDatePicker();
   initCalendarView();
+  initDayTradesModal();
   checkMT5Health();
   refreshAllDashboardData();
 });
@@ -717,10 +718,11 @@ function renderPairCalendar(data) {
         dayCell.innerHTML = `<span class="cal-day-number">${day}</span>`;
       }
 
-      // Allow clicking day box to highlight it (matches Figma style)
+      // Highlight selected day and open popup showing all closed trades for that date
       dayCell.addEventListener('click', () => {
         document.querySelectorAll('.cal-day-cell').forEach(c => c.classList.remove('selected-day'));
         dayCell.classList.add('selected-day');
+        openDayTradesModal(data.symbol || currentPair, data.year, data.month, day, dayInfo);
       });
 
       grid.appendChild(dayCell);
@@ -778,4 +780,232 @@ function renderPairCalendar(data) {
     if (worstValEl) worstValEl.innerText = '$0';
     if (worstDateEl) worstDateEl.innerText = '-';
   }
+}
+
+/**
+ * ============================================================================
+ * Day Trades Popup Modal Logic
+ * ============================================================================
+ */
+function initDayTradesModal() {
+  const modal = document.getElementById('dayTradesModal');
+  const closeBtn = document.getElementById('closeDayTradesModalBtn');
+  if (!modal) return;
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeDayTradesModal);
+  }
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeDayTradesModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closeDayTradesModal();
+    }
+  });
+}
+
+function closeDayTradesModal() {
+  const modal = document.getElementById('dayTradesModal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatTradePrice(price) {
+  if (price === null || price === undefined || Number.isNaN(Number(price))) return '-';
+  return Number(price).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 5
+  });
+}
+
+function formatTradeVolume(vol) {
+  if (vol === null || vol === undefined || Number.isNaN(Number(vol))) return '-';
+  return Number(vol).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  });
+}
+
+function formatTradeCurrency(val) {
+  const num = Number(val || 0);
+  return `${num >= 0 ? '+' : '-'}$${Math.abs(num).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
+function formatTradeTime(dtStr, refDateStr) {
+  if (!dtStr) return '-';
+  const parts = String(dtStr).split(' ');
+  if (parts.length === 2 && parts[0] === refDateStr) {
+    return parts[1];
+  }
+  return dtStr;
+}
+
+function updateModalSummary({ netPnlFormatted, isProfit, totalTrades, winRate, winningTrades, losingTrades }) {
+  const pnlBox = document.getElementById('dayTradesPnlBox');
+  const pnlEl = document.getElementById('dayTradesNetPnl');
+  const countEl = document.getElementById('dayTradesCount');
+  const winRateEl = document.getElementById('dayTradesWinRate');
+  const wlEl = document.getElementById('dayTradesWL');
+
+  if (pnlEl) {
+    pnlEl.innerText = netPnlFormatted || '$0.00';
+    pnlEl.className = `trades-summary-value ${totalTrades > 0 ? (isProfit ? 'text-green' : 'text-red') : ''}`;
+  }
+  if (pnlBox) {
+    pnlBox.classList.remove('profit', 'loss');
+    if (totalTrades > 0) {
+      pnlBox.classList.add(isProfit ? 'profit' : 'loss');
+    }
+  }
+  if (countEl) countEl.innerText = String(totalTrades ?? 0);
+  if (winRateEl) winRateEl.innerText = `${winRate ?? 0}%`;
+  if (wlEl) wlEl.innerText = `${winningTrades ?? 0}W / ${losingTrades ?? 0}L`;
+}
+
+async function openDayTradesModal(symbol, year, month, day, dayInfo = null) {
+  const modal = document.getElementById('dayTradesModal');
+  const badgeEl = document.getElementById('dayTradesSymbolBadge');
+  const titleEl = document.getElementById('dayTradesModalTitle');
+  const subtitleEl = document.getElementById('dayTradesModalSubtitle');
+  const bodyEl = document.getElementById('dayTradesModalBody');
+  if (!modal || !bodyEl) return;
+
+  const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const monthShort = MONTH_NAMES[(month || 1) - 1]?.slice(0, 3) || '';
+  const fallbackDateLabel = `${monthShort} ${day}, ${year}`;
+
+  if (badgeEl) badgeEl.innerText = symbol || 'All';
+  if (titleEl) titleEl.innerText = `Trades · ${fallbackDateLabel}`;
+  if (subtitleEl) subtitleEl.innerText = 'Loading closed trades...';
+
+  updateModalSummary({
+    netPnlFormatted: dayInfo?.net_pnl_formatted || '$0.00',
+    isProfit: dayInfo ? dayInfo.is_profit : true,
+    totalTrades: dayInfo?.trades || 0,
+    winRate: 0,
+    winningTrades: 0,
+    losingTrades: 0
+  });
+
+  bodyEl.innerHTML = `<div class="trades-modal-state">Loading trades for ${escapeHtml(fallbackDateLabel)}...</div>`;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+
+  try {
+    let url = `/api/trades?from_date=${encodeURIComponent(dateStr)}&to_date=${encodeURIComponent(dateStr)}`;
+    if (symbol) {
+      url += `&symbol=${encodeURIComponent(symbol)}`;
+    }
+
+    const res = await fetch(url);
+    if (!res.ok) {
+      let errMsg = `HTTP ${res.status}`;
+      if (res.status === 404) {
+        errMsg = 'Endpoint /api/trades not found (restart dashboard/server.py)';
+      } else {
+        try {
+          const errJson = await res.json();
+          if (errJson?.message) errMsg = errJson.message;
+        } catch (_) {}
+      }
+      throw new Error(errMsg);
+    }
+    const result = await res.json();
+
+    if (badgeEl) badgeEl.innerText = result.symbol || symbol || 'All';
+    if (titleEl) titleEl.innerText = `Trades · ${result.date_formatted || fallbackDateLabel}`;
+    if (subtitleEl) {
+      subtitleEl.innerText = `Closed trades on ${result.date || dateStr}`;
+    }
+
+    updateModalSummary({
+      netPnlFormatted: result.net_pnl_formatted,
+      isProfit: (result.net_pnl ?? 0) >= 0,
+      totalTrades: result.total_trades || 0,
+      winRate: result.win_rate || 0,
+      winningTrades: result.winning_trades || 0,
+      losingTrades: result.losing_trades || 0
+    });
+
+    renderDayTradesTable(
+      bodyEl,
+      result.trades || [],
+      result.symbol || symbol,
+      result.date || dateStr,
+      result.date_formatted || fallbackDateLabel
+    );
+  } catch (err) {
+    console.warn('Day trades fetch error:', err);
+    if (subtitleEl) subtitleEl.innerText = 'Failed to load trades';
+    bodyEl.innerHTML = `<div class="trades-modal-state text-red">Unable to load trades for this date (${escapeHtml(err.message || 'Unknown error')}).</div>`;
+  }
+}
+
+function renderDayTradesTable(container, trades, symbol, dateStr, dateLabel) {
+  if (!trades || trades.length === 0) {
+    container.innerHTML = `<div class="trades-modal-state">No closed trades recorded for ${escapeHtml(symbol || '')} on ${escapeHtml(dateLabel)}.</div>`;
+    return;
+  }
+
+  let rowsHtml = '';
+  trades.forEach((t, index) => {
+    const sideLower = (t.type || '').toLowerCase() === 'sell' ? 'sell' : 'buy';
+    const pnlClass = Number(t.net_profit) >= 0 ? 'text-green' : 'text-red';
+    const fees = Number(t.commission || 0) + Number(t.swap || 0);
+
+    rowsHtml += `
+      <tr>
+        <td>${index + 1}</td>
+        <td><span class="trade-side-badge ${sideLower}">${escapeHtml(t.type || '-')}</span></td>
+        <td>${formatTradeVolume(t.volume)}</td>
+        <td>${escapeHtml(formatTradeTime(t.start_time, dateStr))}</td>
+        <td>${escapeHtml(formatTradeTime(t.end_time, dateStr))}</td>
+        <td>${formatTradePrice(t.open_price)}</td>
+        <td>${formatTradePrice(t.close_price)}</td>
+        <td class="align-right">${fees === 0 ? '$0.00' : formatTradeCurrency(fees)}</td>
+        <td class="align-right ${pnlClass}">${formatTradeCurrency(t.net_profit)}</td>
+        <td class="trades-modal-comment" title="${escapeHtml(t.comment || '')}">${escapeHtml(t.comment || '-')}</td>
+      </tr>
+    `;
+  });
+
+  container.innerHTML = `
+    <table class="day-trades-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>SIDE</th>
+          <th>LOTS</th>
+          <th>START TIME</th>
+          <th>END TIME</th>
+          <th>ENTRY</th>
+          <th>EXIT</th>
+          <th class="align-right">FEES</th>
+          <th class="align-right">NET P&amp;L</th>
+          <th>COMMENT</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+  `;
 }
