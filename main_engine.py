@@ -1,0 +1,82 @@
+from Algo.btc.MA_9_21_1min import global_stock_analyzer as btc_scheduler, handle_trailing_sl as btc_trailing_sl
+from Algo.xauusd.xauusd_ma_9_21_15min import global_stock_analyzer as xauusd_scheduler, handle_trailing_sl as xauusd_trailing_sl
+from Algo.eth.eth_ma_9_21_15min import global_stock_analyzer as eth_scheduler, handle_trailing_sl as eth_trailing_sl
+from Algo.gbpusd.gbp_ma_9_21_15min import global_stock_analyzer as gbpusd_scheduler, handle_trailing_sl as gbpusd_trailing_sl
+from Algo.logger import logger
+import MetaTrader5 as mt5
+from Algo.credentials import login, password, server
+from Algo.common.common import prevent_sleep, allow_sleep
+import time
+
+
+
+def connect_mt5() -> bool:
+    if not mt5.initialize():
+        logger.error(f"[connect_mt5]: MT5 init failed: {mt5.last_error()}")
+        return False
+    if not mt5.login(login, password, server):
+        logger.error(f"[connect_mt5]: MT5 login failed: {mt5.last_error()}")
+        return False
+    return True
+
+
+
+if __name__ == "__main__":
+    if not connect_mt5():
+        logger.error("[main engine]: Failed to connect to MT5. Exiting.")
+        exit(1)
+
+    try:
+        prevent_sleep()
+        while True:
+            
+            btc_scheduler("BTCUSDz")
+            positions = mt5.positions_get(symbol="BTCUSDz")
+            if positions:
+                for pos in positions: 
+                    btc_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
+            # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+    
+    
+            xauusd_scheduler("XAUUSDz")
+            positions = mt5.positions_get(symbol="XAUUSDz")
+            if positions:
+                for pos in positions: 
+                    xauusd_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][XAUUSD]: Sleeping for 300 seconds before next analysis.")
+            # python -m Algo.xauusd.xauusd_ma_9_21_15min             for running the XAUUSD algo separately
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+
+
+            eth_scheduler("ETHUSDz")
+            positions = mt5.positions_get(symbol="ETHUSDz")
+            if positions:
+                for pos in positions: 
+                    eth_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][ETH]: Sleeping for 300 seconds before next analysis.")
+            # python -m Algo.eth.eth_ma_9_21_15min              for running the ETH algo separately
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+
+
+            gbpusd_scheduler("GBPUSDz")
+            positions = mt5.positions_get(symbol="GBPUSDz")
+            if positions:
+                for pos in positions: 
+                    gbpusd_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][GBPUSD]: Sleeping for 300 seconds before next analysis.")
+            #  python -m Algo.gbpusd.gbp_ma_9_21_15min              for running the GBPUSD algo separately
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            
+
+            logger.info("[main]: Sleeping for 5 seconds before next analysis.")
+            time.sleep(5)  # Sleep for 5 seconds before next analysis
+    
+    except Exception as e:
+        logger.exception(f"[main_engine]: Exception occurred: {e}")
+    finally:
+        allow_sleep()
+        mt5.shutdown()
+        logger.info("[main]: MT5 shutdown complete")
+
