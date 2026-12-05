@@ -14,8 +14,8 @@ from database import mongo_client
 TIMEFRAME    = mt5.TIMEFRAME_M1
 NUM_CANDLES = 100
 LOT_SIZE = 0.1
-TP_POINTS = 1000.0
-SL_POINTS = 100.0
+TP_POINTS = 2000.0
+SL_POINTS = 200.0
 
 prev_9_ma = None
 prev_21_ma = None
@@ -227,9 +227,145 @@ def handle_trailing_sl(position):
     current_profit = position.profit
     logger.info(f"[handle_trailing_sl]: Current profit for {symbol} | sl: {position.sl} | profit: {current_profit:.2f}")
 
-    if current_profit > 90:
+    # if current_profit > 90:
+    #     if is_buy:
+    #         new_sl = open_price + 800
+    #         if position.sl < new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    #     else:
+    #         new_sl = open_price - 800
+    #         if position.sl > new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    # elif current_profit > 80:
+    #     if is_buy:
+    #         new_sl = open_price + 700
+    #         if position.sl < new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    #     else:
+    #         new_sl = open_price - 700
+    #         if position.sl > new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    # elif current_profit > 70:
+    #     if is_buy:
+    #         new_sl = open_price + 600
+    #         if position.sl < new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    #     else:
+    #         new_sl = open_price - 600
+    #         if position.sl > new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    # elif current_profit > 60:
+    #     if is_buy:
+    #         new_sl = open_price + 500
+    #         if position.sl < new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    #     else:
+    #         new_sl = open_price - 500
+    #         if position.sl > new_sl:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    if current_profit > 50:
+        symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
+        ma_21 = calculate_ma(symbol_data, 21)
+
+        # if is_buy:
+        new_sl = ma_21
         if is_buy:
-            new_sl = open_price + 800
             if position.sl < new_sl:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
@@ -245,7 +381,6 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
         else:
-            new_sl = open_price - 800
             if position.sl > new_sl:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
@@ -259,138 +394,6 @@ def handle_trailing_sl(position):
                     logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
                 else:
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-    elif current_profit > 80:
-        if is_buy:
-            new_sl = open_price + 700
-            if position.sl < new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-        else:
-            new_sl = open_price - 700
-            if position.sl > new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-    elif current_profit > 70:
-        if is_buy:
-            new_sl = open_price + 600
-            if position.sl < new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-        else:
-            new_sl = open_price - 600
-            if position.sl > new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-    elif current_profit > 60:
-        if is_buy:
-            new_sl = open_price + 500
-            if position.sl < new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-        else:
-            new_sl = open_price - 500
-            if position.sl > new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-    elif current_profit > 50:
-            if is_buy:
-                new_sl = open_price + 400
-                if position.sl < new_sl:
-                    modify_request = {
-                        "action": mt5.TRADE_ACTION_SLTP,
-                        "symbol": symbol,
-                        "sl": new_sl,
-                        "position": position.ticket,
-                        "tp":       position.tp,
-                    }
-                    result = mt5.order_send(modify_request)
-                    if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                        logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                    else:
-                        logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-    
-            else:
-                new_sl = open_price - 400
-                if position.sl > new_sl:
-                    modify_request = {
-                        "action": mt5.TRADE_ACTION_SLTP,
-                        "symbol": symbol,
-                        "sl": new_sl,
-                        "position": position.ticket,
-                        "tp":       position.tp,
-                    }
-                    result = mt5.order_send(modify_request)
-                    if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                        logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                    else:
-                        logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
     elif current_profit > 40:
         if is_buy:
@@ -491,7 +494,7 @@ def handle_trailing_sl(position):
                 else:
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
     
-    elif current_profit > 10:
+    elif current_profit > 15:
         if is_buy:
             new_sl = open_price + 10
             if position.sl < new_sl:
