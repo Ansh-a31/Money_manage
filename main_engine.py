@@ -37,7 +37,7 @@ if __name__ == "__main__":
                     btc_trailing_sl(pos)  # Assuming only one position for simplicity
             # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
             # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
-            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            logger.info("[main]:---------------------------------------")
     
     
             xauusd_scheduler("XAUUSDz")
@@ -47,7 +47,7 @@ if __name__ == "__main__":
                     xauusd_trailing_sl(pos)  # Assuming only one position for simplicity
             # logger.info("[main][XAUUSD]: Sleeping for 300 seconds before next analysis.")
             # python -m Algo.xauusd.xauusd_ma_9_21_15min             for running the XAUUSD algo separately
-            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            logger.info("[main]:----------------------------------------")
 
 
             eth_scheduler("ETHUSDz")
@@ -57,7 +57,7 @@ if __name__ == "__main__":
                     eth_trailing_sl(pos)  # Assuming only one position for simplicity
             # logger.info("[main][ETH]: Sleeping for 300 seconds before next analysis.")
             # python -m Algo.eth.eth_ma_9_21_15min              for running the ETH algo separately
-            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            logger.info("[main]:-----------------------------------------")
 
 
             gbpusd_scheduler("GBPUSDz")
@@ -67,10 +67,12 @@ if __name__ == "__main__":
                     gbpusd_trailing_sl(pos)  # Assuming only one position for simplicity
             # logger.info("[main][GBPUSD]: Sleeping for 300 seconds before next analysis.")
             #  python -m Algo.gbpusd.gbp_ma_9_21_15min              for running the GBPUSD algo separately
-            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            logger.info("[main]:------------------------------------------")
             
 
             logger.info("[main]: Sleeping for 5 seconds before next analysis.")
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
             time.sleep(5)  # Sleep for 5 seconds before next analysis
     
     except Exception as e:

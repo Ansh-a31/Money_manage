@@ -19,7 +19,7 @@ from database import mongo_client
 TIMEFRAME    = mt5.TIMEFRAME_M15
 NUM_CANDLES = 100
 LOT_SIZE = 0.5
-TP_POINTS = 1000.0
+TP_POINTS = 400.0
 SL_POINTS = 20.0
 
 prev_9_ma = None
