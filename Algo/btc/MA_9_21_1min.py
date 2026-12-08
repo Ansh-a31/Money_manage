@@ -170,7 +170,7 @@ def global_stock_analyzer(symbol):
                     if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
                         # For checking if ma_21 is too far from the current price.
                         current_price = symbol_data['close'].iloc[-1]
-                        if abs(current_price - ma_21) < 50:  # Adjust the threshold as needed
+                        if abs(current_price - ma_21) < 75:  # Adjust the threshold as needed
                             logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current_price: {current_price:.2f}, MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
                             direction = "BUY"
                             target_type = mt5.ORDER_TYPE_BUY
@@ -199,7 +199,7 @@ def global_stock_analyzer(symbol):
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
                         current_price = symbol_data['close'].iloc[-1]
-                        if abs(current_price - ma_21) < 50:
+                        if abs(current_price - ma_21) < 75:
                             logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current_price: {current_price:.2f}, MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
                             direction = "SELL"
                             target_type = mt5.ORDER_TYPE_SELL
