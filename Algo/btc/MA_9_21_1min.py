@@ -164,50 +164,66 @@ def global_stock_analyzer(symbol):
 
                     # for refying the direction and order type
                     time.sleep(30)  # Sleep for 30 seconds to ensure the crossover is confirmed
+                    symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
                     ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
-                        logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
-                        direction = "BUY"
-                        target_type = mt5.ORDER_TYPE_BUY
-                        positions = mt5.positions_get(symbol=symbol)
-                        if positions:
-                            if any(pos.type == target_type for pos in positions):
-                                logger.info(f"[_execute_crossover_trade]: Open {direction} position already exists, skipping.")
-                                return None
+                        # For checking if ma_21 is too far from the current price.
+                        current_price = symbol_data['close'].iloc[-1]
+                        if abs(current_price - ma_21) < 50:  # Adjust the threshold as needed
+                            logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current_price: {current_price:.2f}, MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
+                            direction = "BUY"
+                            target_type = mt5.ORDER_TYPE_BUY
+                            positions = mt5.positions_get(symbol=symbol)
+                            if positions:
+                                if any(pos.type == target_type for pos in positions):
+                                    logger.info(f"[_execute_crossover_trade]: Open {direction} position already exists, skipping.")
+                                    return None
+                                else:
+                                    close_all_positions(symbol)
+                                    logger.info(f"[_execute_crossover_trade]: Opposite position closed, proceeding with {direction}.")
+                                    order_placed = _place_order(symbol, target_type)
                             else:
-                                close_all_positions(symbol)
-                                logger.info(f"[_execute_crossover_trade]: Opposite position closed, proceeding with {direction}.")
                                 order_placed = _place_order(symbol, target_type)
                         else:
-                            order_placed = _place_order(symbol, target_type)
+                            logger.info(f"[_execute_crossover_trade]: Price too far from MA21 for {symbol}. Current_price: {current_price:.2f}, MA21: {ma_21:.2f}")
                     else:
                         logger.info(f"[_execute_crossover_trade]: Crossover not confirmed for {symbol}. Current MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
+                
+                
                 elif ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
-
                     # for refying the direction and order type
                     time.sleep(30)  # Sleep for 30 seconds to ensure the crossover is confirmed
+                    symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
                     ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
-                        logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
-                        direction = "SELL"
-                        target_type = mt5.ORDER_TYPE_SELL
-                        positions = mt5.positions_get(symbol=symbol)
-                        if positions:
-                            if any(pos.type == target_type for pos in positions):
-                                logger.info(f"[_execute_crossover_trade]: Open {direction} position already exists, skipping.")
-                                return None
+                        current_price = symbol_data['close'].iloc[-1]
+                        if abs(current_price - ma_21) < 50:
+                            logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current_price: {current_price:.2f}, MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
+                            direction = "SELL"
+                            target_type = mt5.ORDER_TYPE_SELL
+                            positions = mt5.positions_get(symbol=symbol)
+                            if positions:
+                                if any(pos.type == target_type for pos in positions):
+                                    logger.info(f"[_execute_crossover_trade]: Open {direction} position already exists, skipping.")
+                                    return None
+                                else:
+                                    close_all_positions(symbol)
+                                    logger.info(f"[_execute_crossover_trade]: Opposite position closed, proceeding with {direction}.")
+                                    order_placed = _place_order(symbol, target_type)
                             else:
-                                close_all_positions(symbol)
-                                logger.info(f"[_execute_crossover_trade]: Opposite position closed, proceeding with {direction}.")
                                 order_placed = _place_order(symbol, target_type)
                         else:
-                            order_placed = _place_order(symbol, target_type)
+                            logger.info(f"[_execute_crossover_trade]: Price too far from MA21 for {symbol}. Current_price: {current_price:.2f}, MA21: {ma_21:.2f}")
                     else:
                         logger.info(f"[_execute_crossover_trade]: Crossover not confirmed for {symbol}. Current MA9: {ma_9:.2f}, MA21: {ma_21:.2f}")
+                
+                
                 else:
                     logger.info(f"[_execute_crossover_trade]: No crossover detected for {symbol}. Current MA9: {ma_9:.2f}, MA21: {ma_21:.2f}, Max_SL: {SL_POINTS}, Max_Profit: {TP_POINTS}. ")
+            
+            
             else:
                 logger.warning(f"[main]: No previous data available for symbol: {symbol}")
             if order_placed:
