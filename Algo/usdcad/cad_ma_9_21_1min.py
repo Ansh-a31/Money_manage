@@ -19,7 +19,7 @@ TIMEFRAME    = mt5.TIMEFRAME_M1
 NUM_CANDLES = 100
 LOT_SIZE = 0.5
 TP_POINTS = 500.0
-SL_POINTS = 60.0
+SL_POINTS = 45.0
 
 prev_9_ma = None
 prev_21_ma = None
@@ -175,6 +175,7 @@ def global_stock_analyzer(symbol):
 
                     # for refying the direction and order type
                     time.sleep(10)  # Sleep for 10 seconds to ensure the crossover is confirmed
+                    symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
                     ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
@@ -198,6 +199,7 @@ def global_stock_analyzer(symbol):
 
                     # for refying the direction and order type
                     time.sleep(10)  # Sleep for 10 seconds to ensure the crossover is confirmed
+                    symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
                     ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
                     if ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
