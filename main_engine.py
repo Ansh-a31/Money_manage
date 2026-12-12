@@ -1,4 +1,4 @@
-from Algo.btc.MA_9_21_1min import global_stock_analyzer as btc_scheduler, handle_trailing_sl as btc_trailing_sl
+from Algo.btc.btc_ma_9_21_15min import global_stock_analyzer as btc_scheduler, handle_trailing_sl as btc_trailing_sl
 from Algo.xauusd.xauusd_ma_9_21_15min import global_stock_analyzer as xauusd_scheduler, handle_trailing_sl as xauusd_trailing_sl
 from Algo.eth.eth_ma_9_21_15min import global_stock_analyzer as eth_scheduler, handle_trailing_sl as eth_trailing_sl
 from Algo.gbpusd.gbp_ma_9_21_15min import global_stock_analyzer as gbpusd_scheduler, handle_trailing_sl as gbpusd_trailing_sl
@@ -60,14 +60,14 @@ if __name__ == "__main__":
             # logger.info("[main]:----------------------------------------")
 
 
-            # eth_scheduler("ETHUSDz")
-            # positions = mt5.positions_get(symbol="ETHUSDz")
-            # if positions:
-            #     for pos in positions: 
-            #         eth_trailing_sl(pos)  # Assuming only one position for simplicity
-            # # logger.info("[main][ETH]: Sleeping for 300 seconds before next analysis.")
-            # # python -m Algo.eth.eth_ma_9_21_15min              for running the ETH algo separately
-            # logger.info("[main]:-----------------------------------------")
+            eth_scheduler("ETHUSDz")
+            positions = mt5.positions_get(symbol="ETHUSDz")
+            if positions:
+                for pos in positions: 
+                    eth_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][ETH]: Sleeping for 300 seconds before next analysis.")
+            # python -m Algo.eth.eth_ma_9_21_15min              for running the ETH algo separately
+            logger.info("[main]:-----------------------------------------")
 
 
             # gbpusd_scheduler("GBPUSDz")
