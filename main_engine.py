@@ -1,4 +1,5 @@
 from Algo.btc.btc_ma_9_21_15min import global_stock_analyzer as btc_scheduler, handle_trailing_sl as btc_trailing_sl
+from Algo.btc.btc_ma_9_21_1hr import global_stock_analyzer as btc_scheduler_1hr, handle_trailing_sl as btc_trailing_sl_1hr
 from Algo.xauusd.xauusd_ma_9_21_15min import global_stock_analyzer as xauusd_scheduler, handle_trailing_sl as xauusd_trailing_sl
 from Algo.eth.eth_ma_9_21_15min import global_stock_analyzer as eth_scheduler, handle_trailing_sl as eth_trailing_sl
 from Algo.gbpusd.gbp_ma_9_21_15min import global_stock_analyzer as gbpusd_scheduler, handle_trailing_sl as gbpusd_trailing_sl
@@ -30,7 +31,7 @@ if __name__ == "__main__":
     try:
         prevent_sleep()
         while True:
-            
+            logger.info("[main][BTC 15min]:---------------------------------------")
             btc_scheduler("BTCUSDz")
             positions = mt5.positions_get(symbol="BTCUSDz")
             if positions:
@@ -39,7 +40,17 @@ if __name__ == "__main__":
             # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
             # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
             logger.info("[main]:---------------------------------------")
-    
+
+            logger.info("[main][BTC 1H]:---------------------------------------")
+            btc_scheduler_1hr("BTCUSDz")
+            positions = mt5.positions_get(symbol="BTCUSDz")
+            if positions:
+                for pos in positions: 
+                    btc_trailing_sl_1hr(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
+            # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
+            logger.info("[main]:---------------------------------------")
+            
 
             # usdcad_scheduler("USDCADz")
             # positions = mt5.positions_get(symbol="USDCADz")
@@ -59,7 +70,7 @@ if __name__ == "__main__":
             # # python -m Algo.xauusd.xauusd_ma_9_21_15min             for running the XAUUSD algo separately
             # logger.info("[main]:----------------------------------------")
 
-
+            logger.info("[main][ETH 15min]:---------------------------------------")
             eth_scheduler("ETHUSDz")
             positions = mt5.positions_get(symbol="ETHUSDz")
             if positions:
@@ -80,10 +91,10 @@ if __name__ == "__main__":
             # logger.info("[main]:------------------------------------------")
             
 
-            logger.info("[main]: Sleeping for 5 seconds before next analysis.")
+            logger.info("[main]: Sleeping for 60 seconds before next analysis.")
             logger.info("[main]:-------------------------------------------------------------------------------------------------")
             logger.info("[main]:-------------------------------------------------------------------------------------------------")
-            time.sleep(5)  # Sleep for 5 seconds before next analysis
+            time.sleep(60)  # Sleep for 60 seconds before next analysis
     
     except Exception as e:
         logger.exception(f"[main_engine]: Exception occurred: {e}")

@@ -18,7 +18,7 @@ from database import mongo_client
 
 TIMEFRAME    = mt5.TIMEFRAME_M15
 NUM_CANDLES = 100
-LOT_SIZE = 0.5
+LOT_SIZE = 0.9
 TP_POINTS = 400.0
 SL_POINTS = 20.0
 
@@ -536,19 +536,20 @@ if __name__ == "__main__":
         exit(1)
 
     try:
+        
         prevent_sleep()
-        # _place_order("ETHUSDz", mt5.ORDER_TYPE_BUY)
-        while True:
+        _place_order("ETHUSDz", mt5.ORDER_TYPE_BUY)
+        # while True:
             
-            global_stock_analyzer("ETHUSDz")
-            positions = mt5.positions_get(symbol="ETHUSDz")
-            if positions:
-                for pos in positions: 
-                    handle_trailing_sl(pos)  # Assuming only one position for simplicity
+        #     global_stock_analyzer("ETHUSDz")
+        #     positions = mt5.positions_get(symbol="ETHUSDz")
+        #     if positions:
+        #         for pos in positions: 
+        #             handle_trailing_sl(pos)  # Assuming only one position for simplicity
             
-            logger.info("[main]: Sleeping for 300 seconds before next analysis.")
-            logger.info("[main]:-------------------------------------------------------------------------------------------------")
-            time.sleep(300)  # Sleep for 5 seconds before next analysis
+        #     logger.info("[main]: Sleeping for 300 seconds before next analysis.")
+        #     logger.info("[main]:-------------------------------------------------------------------------------------------------")
+        #     time.sleep(300)  # Sleep for 5 seconds before next analysis
     except Exception as e:
         logger.exception(f"[main]: Exception occurred: {e}")
     finally:
