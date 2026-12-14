@@ -332,7 +332,7 @@ if __name__ == "__main__":
         # _place_order("NZDUSDz", mt5.ORDER_TYPE_BUY)
         while True:
             
-            global_stock_analyzer("NZDUSDz")
+            global_stock_analyzer("NZDUSDm")
             positions = mt5.positions_get(symbol="NZDUSDz")
             if positions:
                 for pos in positions: 

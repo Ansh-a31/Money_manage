@@ -105,6 +105,7 @@ def close_all_positions(symbol: str):
 
 def _place_order(SYMBOL, order_type):
         """Place market order at whatever price is available - executes immediately"""
+        import ipdb;ipdb.set_trace()
         tick = mt5.symbol_info_tick(SYMBOL)
         symbol_info = mt5.symbol_info(SYMBOL)
         if tick is None or symbol_info is None:
@@ -314,18 +315,18 @@ if __name__ == "__main__":
 
     try:
         prevent_sleep()
-        # _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
-        while True:
+        _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
+        # while True:
             
-            global_stock_analyzer("GBPUSDz")
-            positions = mt5.positions_get(symbol="GBPUSDz")
-            if positions:
-                for pos in positions: 
-                    handle_trailing_sl(pos)  # Assuming only one position for simplicity
-            # _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
-            logger.info("[main]: Sleeping for 300 seconds before next analysis.")
-            logger.info("[main]:-------------------------------------------------------------------------------------------------")
-            time.sleep(300)  # Sleep for 5 seconds before next analysis
+        #     global_stock_analyzer("GBPUSDz")
+        #     positions = mt5.positions_get(symbol="GBPUSDz")
+        #     if positions:
+        #         for pos in positions: 
+        #             handle_trailing_sl(pos)  # Assuming only one position for simplicity
+        #     # _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
+        #     logger.info("[main]: Sleeping for 300 seconds before next analysis.")
+        #     logger.info("[main]:-------------------------------------------------------------------------------------------------")
+        #     time.sleep(300)  # Sleep for 5 seconds before next analysis
     except Exception as e:
         logger.exception(f"[main]: Exception occurred: {e}")
     finally:

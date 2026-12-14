@@ -4,12 +4,13 @@ from Algo.xauusd.xauusd_ma_9_21_15min import global_stock_analyzer as xauusd_sch
 from Algo.eth.eth_ma_9_21_15min import global_stock_analyzer as eth_scheduler, handle_trailing_sl as eth_trailing_sl
 from Algo.gbpusd.gbp_ma_9_21_15min import global_stock_analyzer as gbpusd_scheduler, handle_trailing_sl as gbpusd_trailing_sl
 from Algo.usdcad.cad_ma_9_21_1min import global_stock_analyzer as usdcad_scheduler, handle_trailing_sl as usdcad_trailing_sl
+from Algo.audusd.aud_ma_3_21_1min import global_stock_analyzer as audusd_scheduler, handle_trailing_sl as audusd_trailing_sl
+from Algo.nzdusd.nzd_ma_3_21_1min import global_stock_analyzer as nzdusd_scheduler, handle_trailing_sl as nzdusd_trailing_sl
 from Algo.logger import logger
 import MetaTrader5 as mt5
 from Algo.credentials import login, password, server
 from Algo.common.common import prevent_sleep, allow_sleep
 import time
-
 
 
 def connect_mt5() -> bool:
@@ -22,7 +23,6 @@ def connect_mt5() -> bool:
     return True
 
 
-
 if __name__ == "__main__":
     if not connect_mt5():
         logger.error("[main engine]: Failed to connect to MT5. Exiting.")
@@ -31,64 +31,82 @@ if __name__ == "__main__":
     try:
         prevent_sleep()
         while True:
-            logger.info("[main][BTC 15min]:---------------------------------------")
-            btc_scheduler("BTCUSDz")
-            positions = mt5.positions_get(symbol="BTCUSDz")
-            if positions:
-                for pos in positions: 
-                    btc_trailing_sl(pos)  # Assuming only one position for simplicity
-            # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
-            # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
-            logger.info("[main]:---------------------------------------")
-
-            logger.info("[main][BTC 1H]:---------------------------------------")
-            btc_scheduler_1hr("BTCUSDz")
-            positions = mt5.positions_get(symbol="BTCUSDz")
-            if positions:
-                for pos in positions: 
-                    btc_trailing_sl_1hr(pos)  # Assuming only one position for simplicity
-            # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
-            # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
-            logger.info("[main]:---------------------------------------")
-            
-
-            # usdcad_scheduler("USDCADz")
-            # positions = mt5.positions_get(symbol="USDCADz")
+            # logger.info("[main][BTC 15min]:---------------------------------------")
+            # btc_scheduler("BTCUSDz")
+            # positions = mt5.positions_get(symbol="BTCUSDz")
             # if positions:
             #     for pos in positions: 
-            #         usdcad_trailing_sl(pos)  # Assuming only one position for simplicity
-
+            #         btc_trailing_sl(pos)  # Assuming only one position for simplicity
+            # # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
+            # # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
             # logger.info("[main]:---------------------------------------")
 
-    
-            # xauusd_scheduler("XAUUSDz")
-            # positions = mt5.positions_get(symbol="XAUUSDz")
+            # logger.info("[main][BTC 1H]:---------------------------------------")
+            # btc_scheduler_1hr("BTCUSDz")
+            # positions = mt5.positions_get(symbol="BTCUSDz")
             # if positions:
             #     for pos in positions: 
-            #         xauusd_trailing_sl(pos)  # Assuming only one position for simplicity
-            # # logger.info("[main][XAUUSD]: Sleeping for 300 seconds before next analysis.")
-            # # python -m Algo.xauusd.xauusd_ma_9_21_15min             for running the XAUUSD algo separately
-            # logger.info("[main]:----------------------------------------")
+            #         btc_trailing_sl_1hr(pos)  # Assuming only one position for simplicity
+            # # logger.info("[main][BTC]: Sleeping for 5 seconds before next analysis.")
+            # # python -m Algo.btc.MA_9_21_1min             for running the BTC algo separately
+            # logger.info("[main]:---------------------------------------")
+            
 
-            logger.info("[main][ETH 15min]:---------------------------------------")
-            eth_scheduler("ETHUSDz")
-            positions = mt5.positions_get(symbol="ETHUSDz")
+            usdcad_scheduler("USDCADm")
+            positions = mt5.positions_get(symbol="USDCADz")
             if positions:
                 for pos in positions: 
-                    eth_trailing_sl(pos)  # Assuming only one position for simplicity
-            # logger.info("[main][ETH]: Sleeping for 300 seconds before next analysis.")
-            # python -m Algo.eth.eth_ma_9_21_15min              for running the ETH algo separately
-            logger.info("[main]:-----------------------------------------")
+                    usdcad_trailing_sl(pos)  # Assuming only one position for simplicity
+
+            logger.info("[main]:---------------------------------------")
 
 
-            # gbpusd_scheduler("GBPUSDz")
-            # positions = mt5.positions_get(symbol="GBPUSDz")
+            audusd_scheduler("AUDUSDm")
+            positions = mt5.positions_get(symbol="AUDUSDz")
+            if positions:
+                for pos in positions: 
+                    audusd_trailing_sl(pos)  # Assuming only one position for simplicity
+
+            logger.info("[main]:---------------------------------------")
+
+
+            nzdusd_scheduler("NZDUSDm")
+            positions = mt5.positions_get(symbol="NZDUSDz")
+            if positions:
+                for pos in positions: 
+                    nzdusd_trailing_sl(pos)  # Assuming only one position for simplicity
+
+            logger.info("[main]:---------------------------------------")
+
+    
+            xauusd_scheduler("XAUUSDm")
+            positions = mt5.positions_get(symbol="XAUUSDz")
+            if positions:
+                for pos in positions: 
+                    xauusd_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][XAUUSD]: Sleeping for 300 seconds before next analysis.")
+            # python -m Algo.xauusd.xauusd_ma_9_21_15min             for running the XAUUSD algo separately
+            logger.info("[main]:----------------------------------------")
+
+            # logger.info("[main][ETH 15min]:---------------------------------------")
+            # eth_scheduler("ETHUSDz")
+            # positions = mt5.positions_get(symbol="ETHUSDz")
             # if positions:
             #     for pos in positions: 
-            #         gbpusd_trailing_sl(pos)  # Assuming only one position for simplicity
-            # # logger.info("[main][GBPUSD]: Sleeping for 300 seconds before next analysis.")
-            # #  python -m Algo.gbpusd.gbp_ma_9_21_15min              for running the GBPUSD algo separately
-            # logger.info("[main]:------------------------------------------")
+            #         eth_trailing_sl(pos)  # Assuming only one position for simplicity
+            # # logger.info("[main][ETH]: Sleeping for 300 seconds before next analysis.")
+            # # python -m Algo.eth.eth_ma_9_21_15min              for running the ETH algo separately
+            # logger.info("[main]:-----------------------------------------")
+
+
+            gbpusd_scheduler("GBPUSDz")
+            positions = mt5.positions_get(symbol="GBPUSDz")
+            if positions:
+                for pos in positions: 
+                    gbpusd_trailing_sl(pos)  # Assuming only one position for simplicity
+            # logger.info("[main][GBPUSD]: Sleeping for 300 seconds before next analysis.")
+            #  python -m Algo.gbpusd.gbp_ma_9_21_15min              for running the GBPUSD algo separately
+            logger.info("[main]:------------------------------------------")
             
 
             logger.info("[main]: Sleeping for 60 seconds before next analysis.")
