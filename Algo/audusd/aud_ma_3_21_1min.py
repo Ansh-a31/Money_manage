@@ -15,7 +15,7 @@ from communication.send_email import send_email_price_alert
 from database import mongo_client
 
 
-TIMEFRAME    = mt5.TIMEFRAME_M1
+TIMEFRAME    = mt5.TIMEFRAME_M15
 NUM_CANDLES = 100
 LOT_SIZE = 0.5
 TP_POINTS = 300.0

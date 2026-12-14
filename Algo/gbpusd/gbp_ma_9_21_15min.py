@@ -257,14 +257,14 @@ def handle_trailing_sl(position):
     # (profit_threshold, points_to_lock)
     STEPS = [
         (90, 800),                 # 80 dollar
-        (80, 700),                 # 70 dollar
+        # (80, 700),                 # 70 dollar
         (70, 600),                 # 60 dollar
-        (60, 5000),                 # 50 dollar
+        # (60, 5000),                 # 50 dollar
         (50, 400),                  # 40 dollar
-        (40, 300),                  # 30 dollar
+        # (40, 300),                  # 30 dollar
         (30, 200),                  # 20 dollar
         (20, 50),                  # 5 dollar 
-        (10, 20),                   # 1 dollar
+        # (10, 20),                   # 1 dollar
     ]
 
     points_to_lock = None
@@ -314,6 +314,7 @@ if __name__ == "__main__":
 
     try:
         prevent_sleep()
+        # _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
         while True:
             
             global_stock_analyzer("GBPUSDz")
