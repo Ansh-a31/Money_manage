@@ -32,15 +32,28 @@ def connect_mt5() -> bool:
 
 def calculate_ma(symbol_data: pd.DataFrame, period: int, close_col: str = "close") -> float:
     """
-    Calculates and returns the latest Moving Average (EMA) value for the specified period.
+    Calculates and returns the latest Moving Average value for the specified period
+    using the OHLC/4 ((open + high + low + close) / 4) price of each candle.
     """
     if symbol_data is None or len(symbol_data) < period:
         logger.error(f"[calculate_ma]: Not enough data to calculate MA {period} | received: {len(symbol_data) if symbol_data is not None else 0}")
         return None
-        
-    close_prices = symbol_data[close_col].astype(float).values
-    ma = round(float(close_prices[-period:].mean()), 5)
-    logger.info(f"[calculate_ma]: MA{period} calculated: {ma:.2f}")
+
+    required_cols = ("open", "high", "low", close_col)
+    missing_cols = [col for col in required_cols if col not in symbol_data.columns]
+    if missing_cols:
+        logger.error(f"[calculate_ma]: Missing OHLC columns {missing_cols} in symbol_data")
+        return None
+
+    recent = symbol_data.iloc[-period:]
+    ohlc4 = (
+        recent["open"].astype(float).values
+        + recent["high"].astype(float).values
+        + recent["low"].astype(float).values
+        + recent[close_col].astype(float).values
+    ) / 4.0
+    ma = round(float(ohlc4.mean()), 5)
+    logger.info(f"[calculate_ma]: MA{period} (OHLC/4) calculated: {ma:.6f}")
     return ma
 
 
