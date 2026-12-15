@@ -163,7 +163,6 @@ def _place_order(SYMBOL,order_type):
 def global_stock_analyzer(symbol):
     global prev_9_ma, prev_21_ma
     # symbols = get_specific_symbols()
-    # import ipdb;ipdb.set_trace()
     order_placed = None
     if symbol:
         logger.info(f"[main]: Processing symbol: {symbol}")

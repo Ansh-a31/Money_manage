@@ -105,7 +105,6 @@ def close_all_positions(symbol: str):
 
 def _place_order(SYMBOL, order_type):
         """Place market order at whatever price is available - executes immediately"""
-        import ipdb;ipdb.set_trace()
         tick = mt5.symbol_info_tick(SYMBOL)
         symbol_info = mt5.symbol_info(SYMBOL)
         if tick is None or symbol_info is None:
@@ -159,7 +158,6 @@ def _place_order(SYMBOL, order_type):
 def global_stock_analyzer(symbol):
     global prev_9_ma, prev_21_ma
     # symbols = get_specific_symbols()
-    # import ipdb;ipdb.set_trace()
     order_placed = None
     if symbol:
         logger.info(f"[main]: Processing symbol: {symbol}")

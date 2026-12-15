@@ -94,7 +94,6 @@ def get_all_symbols() -> list:
 
 def global_stock_analyzer(symbols):
     # symbols = get_specific_symbols()
-    # import ipdb;ipdb.set_trace()
     if symbols:
         logger.info(f"[main]: Retrieved symbols count: {len(symbols)}")
         exness_symbols = mongo_client.fetch_all(query={"is_active": True}, collection_name="exness_symbols")

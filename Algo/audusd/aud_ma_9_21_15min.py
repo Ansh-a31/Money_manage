@@ -172,7 +172,6 @@ def _place_order(SYMBOL, order_type):
 def global_stock_analyzer(symbol):
     global prev_9_ma, prev_21_ma, prev_3_ma
     # symbols = get_specific_symbols()
-    # import ipdb;ipdb.set_trace()
     order_placed = None
     if symbol:
         logger.info(f"[main]: Processing symbol: {symbol}")
@@ -267,7 +266,6 @@ def handle_trailing_sl(position):
     current_sl_rounded = round(position.sl, digits)
 
     logger.info(f"[handle_trailing_sl]: Current profit for {symbol} | sl: {current_sl_rounded:.{digits}f} | profit: {current_profit:.2f}")
-    # import ipdb;ipdb.set_trace()
     # (profit_threshold, points_to_lock)
     
     STEPS = [

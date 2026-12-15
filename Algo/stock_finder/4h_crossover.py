@@ -30,7 +30,6 @@ class stock_tracker_4H():
         return True
 
     def get_stocks(self):
-        # ipdb.set_trace()
         symbols = mt5.symbols_get()
         print(f"Total symbols: {len(symbols)}")
 
@@ -63,7 +62,6 @@ class stock_tracker_4H():
     #     '''
     #     Function to calculate the fast and slow movers in 24 hours.
     #     ''' 
-    #     # ipdb.set_trace()
     #     movers = []
     #     count = 0
     #     for symbol in data:
@@ -91,7 +89,6 @@ class stock_tracker_4H():
     #         "change_pct": ((current - previous) / previous) * 100
     #         })
 
-    #     ipdb.set_trace()
     #     top_movers = sorted(movers, key=lambda x: x["change_pct"], reverse=True)
     #     slow_movers = sorted(movers, key=lambda x: x["change_pct"], reverse=False)
 

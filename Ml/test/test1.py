@@ -74,7 +74,7 @@ def _fetch_bars(symbol: str, timeframe: int, from_date: datetime, to_date: datet
         to_date = IST.localize(to_date).astimezone(UTC)
     else:
         to_date = to_date.astimezone(UTC)
-    # import ipdb;ipdb.set_trace()
+
 
     rates = mt5.copy_rates_range(symbol, timeframe, from_date, to_date)
     if rates is None or len(rates) == 0:
@@ -162,7 +162,7 @@ def export_ma_data(
         warmup_delta = timedelta(minutes=tf_minutes * WARMUP_BARS * 3) + timedelta(days=10)
         fetch_from = from_date - warmup_delta
         logger.info(f"[export_ma_data]: Warm-up fetch starts at {fetch_from}")
-        # import ipdb;ipdb.set_trace()
+
         # --- fetch bars (warm-up + requested range) ---------------------------
         df = _fetch_bars(symbol, tf_const, fetch_from, to_date)
         if df is None:
