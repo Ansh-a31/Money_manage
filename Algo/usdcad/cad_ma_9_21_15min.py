@@ -169,7 +169,7 @@ def _place_order(SYMBOL, order_type):
 
 
 def global_stock_analyzer(symbol):
-    global prev_3_ma, prev_21_ma
+    global prev_9_ma, prev_21_ma
     # symbols = get_specific_symbols()
     order_placed = None
     if symbol:
@@ -177,21 +177,21 @@ def global_stock_analyzer(symbol):
 
         symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
         if symbol_data is not None:
-            ma_3 = calculate_ma(symbol_data, 3)
+            ma_9 = calculate_ma(symbol_data, 9)
             ma_21 = calculate_ma(symbol_data, 21)
-            if ma_3 is None or ma_21 is None:
+            if ma_9 is None or ma_21 is None:
                 return
 
-            if prev_3_ma is not None and prev_21_ma is not None:
-                if ma_3 > ma_21 and prev_3_ma <= prev_21_ma:
+            if prev_9_ma is not None and prev_21_ma is not None:
+                if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
 
                     # for refying the direction and order type
                     time.sleep(5)  # Sleep for 5 seconds to ensure the crossover is confirmed
                     symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
-                    ma_3 = calculate_ma(symbol_data, 3)
+                    ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
-                    if ma_3 > ma_21 and prev_3_ma <= prev_21_ma:
-                        logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current MA3: {ma_3:.6f}, MA21: {ma_21:.6f}")
+                    if ma_9 > ma_21 and prev_9_ma <= prev_21_ma:
+                        logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current MA9: {ma_9:.6f}, MA21: {ma_21:.6f}")
                         direction = "BUY"
                         target_type = mt5.ORDER_TYPE_BUY
                         positions = mt5.positions_get(symbol=symbol)
@@ -206,16 +206,16 @@ def global_stock_analyzer(symbol):
                         else:
                             order_placed = _place_order(symbol, target_type)
                     else:
-                        logger.info(f"[_execute_crossover_trade]: Crossover not confirmed for {symbol}. Current MA3: {ma_3:.6f}, MA21: {ma_21:.6f}")
-                elif ma_3 < ma_21 and prev_3_ma >= prev_21_ma:
+                        logger.info(f"[_execute_crossover_trade]: Crossover not confirmed for {symbol}. Current MA9: {ma_9:.6f}, MA21: {ma_21:.6f}")
+                elif ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
 
                     # for refying the direction and order type
                     time.sleep(5)  # Sleep for 5 seconds to ensure the crossover is confirmed
                     symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
-                    ma_3 = calculate_ma(symbol_data, 3)
+                    ma_9 = calculate_ma(symbol_data, 9)
                     ma_21 = calculate_ma(symbol_data, 21)
-                    if ma_3 < ma_21 and prev_3_ma >= prev_21_ma:
-                        logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current MA3: {ma_3:.6f}, MA21: {ma_21:.6f}")
+                    if ma_9 < ma_21 and prev_9_ma >= prev_21_ma:
+                        logger.info(f"[_execute_crossover_trade]: Re-Confirmed crossover for {symbol}. Current MA9: {ma_9:.6f}, MA21: {ma_21:.6f}")
                         direction = "SELL"
                         target_type = mt5.ORDER_TYPE_SELL
                         positions = mt5.positions_get(symbol=symbol)
@@ -230,14 +230,14 @@ def global_stock_analyzer(symbol):
                         else:
                             order_placed = _place_order(symbol, target_type)
                     else:
-                        logger.info(f"[_execute_crossover_trade]: Crossover not confirmed for {symbol}. Current MA3: {ma_3:.6f}, MA21: {ma_21:.6f}")
+                        logger.info(f"[_execute_crossover_trade]: Crossover not confirmed for {symbol}. Current MA9: {ma_9:.6f}, MA21: {ma_21:.6f}")
                 else:
-                    logger.info(f"[_execute_crossover_trade]: No crossover detected for {symbol}. MA3: {ma_3:.6f}, MA21: {ma_21:.6f}, Max_SL: {SL_POINTS}, Max_Profit: {TP_POINTS}")
+                    logger.info(f"[_execute_crossover_trade]: No crossover detected for {symbol}. MA9: {ma_9:.6f}, MA21: {ma_21:.6f}, Max_SL: {SL_POINTS}, Max_Profit: {TP_POINTS}")
             else:
                 logger.warning(f"[main]: No previous data available for symbol: {symbol}")
             if order_placed:
-                mongo_client.push(doc={"symbol": symbol, "ema3": ma_3, "ema21": ma_21, "direction": direction, "created_at": datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")}, collection_name="crossover_detected")
-            prev_3_ma = ma_3
+                mongo_client.push(doc={"symbol": symbol, "ema9": ma_9, "ema21": ma_21, "direction": direction, "created_at": datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")}, collection_name="crossover_detected")
+            prev_9_ma = ma_9
             prev_21_ma = ma_21
     else:
         logger.warning("[main]: No symbols retrieved.")
