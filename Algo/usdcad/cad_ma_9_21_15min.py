@@ -147,7 +147,7 @@ def _place_order(SYMBOL, order_type):
             "volume": LOT_SIZE,
             "type": order_type,
             "price": price,
-            "sl": slsl,
+            "sl": sl,
             "tp": tp,
             "deviation": 50,
             "magic": 10004,

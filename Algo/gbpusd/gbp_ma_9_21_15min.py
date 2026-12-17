@@ -13,7 +13,7 @@ from Algo.credentials import login, password, server
 from Algo.logger import logger
 from communication.send_email import send_email_price_alert
 from database import mongo_client
-
+from Algo.symbol_directory import mt5_symbol
 
 TIMEFRAME    = mt5.TIMEFRAME_M15
 NUM_CANDLES = 100
@@ -268,17 +268,16 @@ def handle_trailing_sl(position):
 
     # (profit_threshold, points_to_lock)
     STEPS = [
-        (90, 800),                 # 80 dollar
-        # (80, 700),                 # 70 dollar
-        (70, 600),                 # 60 dollar
-        # (60, 5000),                 # 50 dollar
-        (50, 400),                  # 40 dollar
-        # (40, 300),                  # 30 dollar
-        (30, 200),                  # 20 dollar
-        (20, 50),                  # 5 dollar 
-        # (10, 20),                   # 1 dollar
+        (90, 800),                 # for 0.1 lot size, 800 pips = 80 dollars
+        # (80, 700),                 # for 0.1 lot size, 700 pips = 70 dollars
+        (70, 600),                 # for 0.1 lot size, 600 pips = 60 dollars
+        # (60, 5000),                 # for 0.1 lot size, 5000 pips = 50 dollars
+        (50, 400),                  # for 0.1 lot size, 400 pips = 40 dollars
+        # (40, 300),                  # for 0.1 lot size, 300 pips = 30 dollars
+        (30, 150),                  # for 0.1 lot size, 150 pips = 15 dollars
+        (20, 50),                  # for 0.1 lot size, 50 pips = 5 dollars
     ]
-
+    
     points_to_lock = None
     for threshold, lock_pts in STEPS:
         if current_profit > threshold:
@@ -291,9 +290,17 @@ def handle_trailing_sl(position):
     # Round the entire price calculation to symbol digits
     if is_buy:
         new_sl = round(open_price + (points_to_lock * point), digits)
+        if current_profit > 50:
+            symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
+            ma_21 = calculate_ma(symbol_data, 21)
+            new_sl = ma_21
         should_update = (current_sl_rounded == 0.0 or new_sl > current_sl_rounded)
     else:
         new_sl = round(open_price - (points_to_lock * point), digits)
+        if current_profit > 50:
+            symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
+            ma_21 = calculate_ma(symbol_data, 21)
+            new_sl = ma_21
         should_update = (current_sl_rounded == 0.0 or new_sl < current_sl_rounded)
 
     if not should_update:
@@ -325,19 +332,19 @@ if __name__ == "__main__":
         exit(1)
 
     try:
+        symbol = mt5_symbol.GBPUSD
         prevent_sleep()
-        _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
-        # while True:
+        # _place_order(symbol, mt5.ORDER_TYPE_BUY)
+        while True:
             
-        #     global_stock_analyzer("GBPUSDz")
-        #     positions = mt5.positions_get(symbol="GBPUSDz")
-        #     if positions:
-        #         for pos in positions: 
-        #             handle_trailing_sl(pos)  # Assuming only one position for simplicity
-        #     # _place_order("GBPUSDz", mt5.ORDER_TYPE_BUY)
-        #     logger.info("[main]: Sleeping for 300 seconds before next analysis.")
-        #     logger.info("[main]:-------------------------------------------------------------------------------------------------")
-        #     time.sleep(300)  # Sleep for 5 seconds before next analysis
+            global_stock_analyzer(symbol)
+            positions = mt5.positions_get(symbol=symbol)
+            if positions:
+                for pos in positions: 
+                    handle_trailing_sl(pos)  # Assuming only one position for simplicity
+            logger.info("[main]: Sleeping for 300 seconds before next analysis.")
+            logger.info("[main]:-------------------------------------------------------------------------------------------------")
+            time.sleep(300)  # Sleep for 5 seconds before next analysis
     except Exception as e:
         logger.exception(f"[main]: Exception occurred: {e}")
     finally:
