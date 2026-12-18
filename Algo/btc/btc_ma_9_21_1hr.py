@@ -14,8 +14,8 @@ from database import mongo_client
 TIMEFRAME    = mt5.TIMEFRAME_H1
 NUM_CANDLES = 100
 LOT_SIZE = 0.1
-TP_POINTS = 2000.0
-SL_POINTS = 150.0
+TP_POINTS = 3000.0
+SL_POINTS = 500.0
 MAX_TRADE_PRICE_DISTANCE = 125
 prev_9_ma = None
 prev_21_ma = None
@@ -254,7 +254,7 @@ def handle_trailing_sl(position):
     logger.info(f"[handle_trailing_sl]: Current profit for {symbol} | sl: {position.sl} | profit: {current_profit:.2f}")
 
 
-    if current_profit > 50:
+    if current_profit > 80:
         symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
         ma_21 = calculate_ma(symbol_data, 21)
 
@@ -290,7 +290,7 @@ def handle_trailing_sl(position):
                 else:
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
-    elif current_profit > 40:
+    elif current_profit > 60:
         if is_buy:
             new_sl = open_price + 300
             if position.sl < new_sl:
@@ -324,7 +324,7 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
 
-    elif current_profit > 20:
+    elif current_profit > 40:
         if is_buy:
             new_sl = open_price + 50
             if position.sl < new_sl:

@@ -251,7 +251,7 @@ def handle_trailing_sl(position):
 
             new_sl = ma_21
             if is_buy:
-                if position.sl < new_sl:
+                if position.sl < new_sl or position.sl == 0.0:
                     modify_request = {
                         "action": mt5.TRADE_ACTION_SLTP,
                         "symbol": symbol,
@@ -266,7 +266,7 @@ def handle_trailing_sl(position):
                         logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
     
             else:
-                if position.sl > new_sl:
+                if position.sl > new_sl or position.sl == 0.0:
                     modify_request = {
                         "action": mt5.TRADE_ACTION_SLTP,
                         "symbol": symbol,
@@ -283,7 +283,7 @@ def handle_trailing_sl(position):
     elif current_profit > 40:
         if is_buy:
             new_sl = open_price + 30        # for 0.9 pips 30 pips = 3 * 9 dollars
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -299,7 +299,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 30    # for 0.9 pips 30 pips = 3 * 9 dollars
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -317,7 +317,7 @@ def handle_trailing_sl(position):
     elif current_profit > 20:
         if is_buy:
             new_sl = open_price + 10        # for 0.9 lot size, 10 pips = 9 dollars
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -333,7 +333,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 10
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
