@@ -53,7 +53,7 @@ def calculate_ma(symbol_data: pd.DataFrame, period: int, close_col: str = "close
         + recent[close_col].astype(float).values
     ) / 4.0
     ma = round(float(ohlc4.mean()), 5)
-    logger.info(f"[calculate_ma]: MA{period} (OHLC/4) calculated: {ma:.6f}")
+    logger.info(f"[calculate_ma][1H]: MA{period} (OHLC/4) calculated: {ma:.6f}")
     return ma
 
 
@@ -139,7 +139,7 @@ def _place_order(SYMBOL,order_type):
             "volume": LOT_SIZE,
             "type": order_type,
             "price": price,
-            "sl": sl,  # No SL - manual management
+            "sl": 0.0,  # No SL - manual management
             "tp": tp,   # 50 dollars Take Profit
             "deviation": 100,  # Larger deviation to ensure execution at any available price
             "magic": 10004,
@@ -254,14 +254,14 @@ def handle_trailing_sl(position):
     logger.info(f"[handle_trailing_sl]: Current profit for {symbol} | sl: {position.sl} | profit: {current_profit:.2f}")
 
 
-    if current_profit > 80:
+    if current_profit > 130:
         symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
-        ma_21 = calculate_ma(symbol_data, 21)
+        ma_15 = calculate_ma(symbol_data, 15)
 
-        # if is_buy:
-        new_sl = ma_21
+    # if is_buy:
+        new_sl = ma_15
         if is_buy:
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -276,7 +276,44 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
         else:
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
+                modify_request = {
+                    "action": mt5.TRADE_ACTION_SLTP,
+                    "symbol": symbol,
+                    "sl": new_sl,
+                    "position": position.ticket,
+                    "tp":       position.tp,
+                }
+                result = mt5.order_send(modify_request)
+                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+                else:
+                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+
+    if current_profit > 80:
+        symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
+        ma_21 = calculate_ma(symbol_data, 21)
+
+        # if is_buy:
+        new_sl = ma_21
+        if is_buy:
+            if position.sl < new_sl or position.sl == 0.0:
+                modify_request = {
+                    "action": mt5.TRADE_ACTION_SLTP,
+                    "symbol": symbol,
+                    "sl": new_sl,
+                    "position": position.ticket,
+                    "tp":       position.tp,
+                }
+                result = mt5.order_send(modify_request)
+                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+                else:
+                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+        else:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -293,7 +330,7 @@ def handle_trailing_sl(position):
     elif current_profit > 60:
         if is_buy:
             new_sl = open_price + 300
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -309,7 +346,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 300
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -327,7 +364,7 @@ def handle_trailing_sl(position):
     elif current_profit > 40:
         if is_buy:
             new_sl = open_price + 50
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -343,7 +380,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 50
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,

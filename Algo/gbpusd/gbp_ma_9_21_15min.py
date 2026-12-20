@@ -15,7 +15,7 @@ from communication.send_email import send_email_price_alert
 from database import mongo_client
 from Algo.symbol_directory import mt5_symbol
 
-TIMEFRAME    = mt5.TIMEFRAME_M15
+TIMEFRAME    = mt5.TIMEFRAME_H1
 NUM_CANDLES = 100
 LOT_SIZE = 0.1
 TP_POINTS = 1200.0
@@ -57,7 +57,7 @@ def calculate_ma(symbol_data: pd.DataFrame, period: int, close_col: str = "close
         + recent[close_col].astype(float).values
     ) / 4.0
     ma = round(float(ohlc4.mean()), 5)
-    logger.info(f"[calculate_ma]: MA{period} (OHLC/4) calculated: {ma:.6f}")
+    logger.info(f"[calculate_ma][1H]: MA{period} (OHLC/4) calculated: {ma:.6f}")
     return ma
 
 
