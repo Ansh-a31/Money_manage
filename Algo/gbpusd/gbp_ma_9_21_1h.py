@@ -270,12 +270,12 @@ def handle_trailing_sl(position):
     STEPS = [
         (90, 800),                 # for 0.1 lot size, 800 pips = 80 dollars
         # (80, 700),                 # for 0.1 lot size, 700 pips = 70 dollars
-        (70, 600),                 # for 0.1 lot size, 600 pips = 60 dollars
+        # (70, 600),                 # for 0.1 lot size, 600 pips = 60 dollars
         # (60, 5000),                 # for 0.1 lot size, 5000 pips = 50 dollars
         (50, 400),                  # for 0.1 lot size, 400 pips = 40 dollars
         # (40, 300),                  # for 0.1 lot size, 300 pips = 30 dollars
-        (30, 150),                  # for 0.1 lot size, 150 pips = 15 dollars
-        (20, 50),                  # for 0.1 lot size, 50 pips = 5 dollars
+        # (30, 150),                  # for 0.1 lot size, 150 pips = 15 dollars
+        (30, 50),                  # for 0.1 lot size, 50 pips = 5 dollars
     ]
     
     points_to_lock = None
@@ -290,14 +290,14 @@ def handle_trailing_sl(position):
     # Round the entire price calculation to symbol digits
     if is_buy:
         new_sl = round(open_price + (points_to_lock * point), digits)
-        if current_profit > 50:
+        if current_profit > 100:
             symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
             ma_21 = calculate_ma(symbol_data, 21)
             new_sl = ma_21
         should_update = (current_sl_rounded == 0.0 or new_sl > current_sl_rounded)
     else:
         new_sl = round(open_price - (points_to_lock * point), digits)
-        if current_profit > 50:
+        if current_profit > 100:
             symbol_data = get_symbol_data(symbol, TIMEFRAME, NUM_CANDLES)
             ma_21 = calculate_ma(symbol_data, 21)
             new_sl = ma_21
