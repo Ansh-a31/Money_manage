@@ -13,7 +13,7 @@ from database import mongo_client
 
 TIMEFRAME    = mt5.TIMEFRAME_M15
 NUM_CANDLES = 100
-LOT_SIZE = 0.01
+LOT_SIZE = 0.05
 TP_POINTS = 200.0
 SL_POINTS = 25.0
 
@@ -242,7 +242,7 @@ def handle_trailing_sl(position):
     if current_profit > 90:
         if is_buy:
             new_sl = open_price + 80
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -258,7 +258,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 80
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -275,7 +275,7 @@ def handle_trailing_sl(position):
     elif current_profit > 80:
         if is_buy:
             new_sl = open_price + 70
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -291,7 +291,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 70
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -307,8 +307,8 @@ def handle_trailing_sl(position):
 
     elif current_profit > 70:
         if is_buy:
-            new_sl = open_price + 60
-            if position.sl < new_sl:
+            new_sl = open_price + 55
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -323,8 +323,8 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
         else:
-            new_sl = open_price - 60
-            if position.sl > new_sl:
+            new_sl = open_price - 55
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -340,8 +340,8 @@ def handle_trailing_sl(position):
 
     elif current_profit > 60:
         if is_buy:
-            new_sl = open_price + 50
-            if position.sl < new_sl:
+            new_sl = open_price + 45
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -356,8 +356,8 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
         else:
-            new_sl = open_price - 50
-            if position.sl > new_sl:
+            new_sl = open_price - 45
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -373,8 +373,8 @@ def handle_trailing_sl(position):
 
     elif current_profit > 50:
             if is_buy:
-                new_sl = open_price + 40
-                if position.sl < new_sl:
+                new_sl = open_price + 35
+                if position.sl < new_sl or position.sl == 0.0:
                     modify_request = {
                         "action": mt5.TRADE_ACTION_SLTP,
                         "symbol": symbol,
@@ -389,8 +389,8 @@ def handle_trailing_sl(position):
                         logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
     
             else:
-                new_sl = open_price - 40
-                if position.sl > new_sl:
+                new_sl = open_price - 35
+                if position.sl > new_sl or position.sl == 0.0:
                     modify_request = {
                         "action": mt5.TRADE_ACTION_SLTP,
                         "symbol": symbol,
@@ -406,8 +406,8 @@ def handle_trailing_sl(position):
 
     elif current_profit > 40:
         if is_buy:
-            new_sl = open_price + 30
-            if position.sl < new_sl:
+            new_sl = open_price + 25
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -422,8 +422,8 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
         else:
-            new_sl = open_price - 30
-            if position.sl > new_sl:
+            new_sl = open_price - 25
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -440,7 +440,7 @@ def handle_trailing_sl(position):
     elif current_profit > 30:
         if is_buy:
             new_sl = open_price + 15
-            if position.sl < new_sl:
+            if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -456,7 +456,7 @@ def handle_trailing_sl(position):
 
         else:
             new_sl = open_price - 15
-            if position.sl > new_sl:
+            if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
                     "symbol": symbol,
@@ -473,39 +473,6 @@ def handle_trailing_sl(position):
     elif current_profit > 20:
         if is_buy:
             new_sl = open_price + 5
-            if position.sl < new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-
-        else:
-            new_sl = open_price - 5
-            if position.sl > new_sl:
-                modify_request = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "symbol": symbol,
-                    "sl": new_sl,
-                    "position": position.ticket,
-                    "tp":       position.tp,
-                }
-                result = mt5.order_send(modify_request)
-                if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
-                    logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
-                else:
-                    logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
-    
-    elif current_profit > 10:
-        if is_buy:
-            new_sl = open_price + 1
             if position.sl < new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
@@ -521,7 +488,7 @@ def handle_trailing_sl(position):
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
         else:
-            new_sl = open_price - 1
+            new_sl = open_price - 5
             if position.sl > new_sl or position.sl == 0.0:
                 modify_request = {
                     "action": mt5.TRADE_ACTION_SLTP,
@@ -535,6 +502,39 @@ def handle_trailing_sl(position):
                     logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
                 else:
                     logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+    
+    # elif current_profit > 10:
+    #     if is_buy:
+    #         new_sl = open_price + 1
+    #         if position.sl < new_sl or position.sl == 0.0:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
+
+    #     else:
+    #         new_sl = open_price - 1
+    #         if position.sl > new_sl or position.sl == 0.0:
+    #             modify_request = {
+    #                 "action": mt5.TRADE_ACTION_SLTP,
+    #                 "symbol": symbol,
+    #                 "sl": new_sl,
+    #                 "position": position.ticket,
+    #                 "tp":       position.tp,
+    #             }
+    #             result = mt5.order_send(modify_request)
+    #             if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+    #                 logger.error(f"[handle_trailing_sl]: Failed to modify SL for {symbol} | retcode: {result.retcode if result else 'None'} | error: {mt5.last_error()}")
+    #             else:
+    #                 logger.info(f"[handle_trailing_sl]: SL modified for {symbol} | new SL: {new_sl:.2f}")
 
 
 if __name__ == "__main__":
